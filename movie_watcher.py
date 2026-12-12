@@ -73,14 +73,43 @@ def parse_cutoff_date(raw_cutoff: str | None) -> date:
 #     finally:
 #         await page.close()
 
+# async def fetch_page_text(browser, url: str) -> str:
+#     page = await browser.new_page()
+#     try:
+#         await page.goto(url, wait_until="domcontentloaded", timeout=25000)
+#         await page.wait_for_timeout(2500)  # Let JS-rendered movie cards finish loading
+#         visible_text = await page.inner_text("body")
+#         cleaned = re.sub(r"\s+", " ", visible_text).strip()
+#         print(f"[{url}] Text sample ({len(cleaned)} chars): {cleaned[:300]}")
+#         return cleaned
+#     finally:
+#         await page.close()
+
 async def fetch_page_text(browser, url: str) -> str:
     page = await browser.new_page()
     try:
-        await page.goto(url, wait_until="domcontentloaded", timeout=25000)
-        await page.wait_for_timeout(2500)  # Let JS-rendered movie cards finish loading
+        await page.goto(url, wait_until="domcontentloaded", timeout=30000)
+        try:
+            await page.wait_for_load_state("networkidle", timeout=15000)
+        except Exception:
+            pass
+
+        # Wait until "Loading movies..." / "Loading..." clears or timeout expires
+        try:
+            await page.wait_for_function(
+                """() => {
+                    const text = (document.body && document.body.innerText) || '';
+                    return !text.includes('Loading movies...') && !text.includes('Loading...');
+                }""",
+                timeout=15000,
+            )
+        except Exception:
+            pass
+
+        await page.wait_for_timeout(2000)
         visible_text = await page.inner_text("body")
         cleaned = re.sub(r"\s+", " ", visible_text).strip()
-        print(f"[{url}] Text sample ({len(cleaned)} chars): {cleaned[:300]}")
+        print(f"[{url}] Text sample ({len(cleaned)} chars): {cleaned[:350]}")
         return cleaned
     finally:
         await page.close()
