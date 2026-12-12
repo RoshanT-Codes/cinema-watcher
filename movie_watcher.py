@@ -63,13 +63,25 @@ def parse_cutoff_date(raw_cutoff: str | None) -> date:
     return date.fromisoformat(value)
 
 
+# async def fetch_page_text(browser, url: str) -> str:
+#     page = await browser.new_page()
+#     try:
+#         await page.goto(url, wait_until="domcontentloaded", timeout=25000)
+#         await page.wait_for_timeout(2500)  # Let JS-rendered movie cards finish loading
+#         visible_text = await page.inner_text("body")
+#         return re.sub(r"\s+", " ", visible_text).strip()
+#     finally:
+#         await page.close()
+
 async def fetch_page_text(browser, url: str) -> str:
     page = await browser.new_page()
     try:
         await page.goto(url, wait_until="domcontentloaded", timeout=25000)
         await page.wait_for_timeout(2500)  # Let JS-rendered movie cards finish loading
         visible_text = await page.inner_text("body")
-        return re.sub(r"\s+", " ", visible_text).strip()
+        cleaned = re.sub(r"\s+", " ", visible_text).strip()
+        print(f"[{url}] Text sample ({len(cleaned)} chars): {cleaned[:300]}")
+        return cleaned
     finally:
         await page.close()
 
