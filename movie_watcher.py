@@ -124,7 +124,7 @@ def send_push_alert(
     ntfy_url = f"https://ntfy.sh/{ntfy_topic}"
     body = (
         f"'{movie.upper()}' appeared on {url}\n\n"
-        f"Context: {matched_context}\n\n"
+        #f"Context: {matched_context}\n\n"
         f"Book here: {url}"
     )
     req = urllib.request.Request(
