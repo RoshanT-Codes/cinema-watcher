@@ -21,7 +21,7 @@ jobs:
   check-movies:
     runs-on: ubuntu-latest
     env:
-      MOVIE_NAME: doomsday
+      MOVIE_NAME: dune
       URLS: https://www.qfxcinemas.com/,https://bigmovies.com.np/
       INTERVAL_SECONDS: '600'
       CUTOFF_DATE: '2026-12-18'
